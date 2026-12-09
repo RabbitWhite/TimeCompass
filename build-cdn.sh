@@ -224,11 +224,11 @@ cat > dist/index.html << 'HTML'
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#0f0f1a" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="/TimeCompass/manifest.json" />
     <link rel="apple-touch-icon" sizes="180x180" href="/TimeCompass/icon-180x180.png" />
     <link rel="stylesheet" href="/TimeCompass/App.css" />
-    <link rel="preload" as="video" href="/TimeCompass/TimeCompass_Intro.mp4" />
     <title>Time Compass</title>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script type="importmap">

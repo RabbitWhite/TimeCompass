@@ -25,6 +25,8 @@ dist/ is not tracked in git. CI (.github/workflows/deploy.yml) runs npm ci and b
 
 ## Build Environment
 
+- Dev server listens on localhost only; use npm run dev -- --host for a deliberate LAN test.
+
 ### build-cdn.sh
 - Uses `npx tsc`, which resolves the repo-pinned TypeScript from package.json (run `npm ci` first) — do not call `tsc` directly
 - Uses `python` — do not use `python3`, it is not in PATH on Windows

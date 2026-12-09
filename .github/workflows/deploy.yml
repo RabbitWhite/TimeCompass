@@ -1,44 +1,87 @@
-name: Deploy to GitHub Pages
+name: Build and deploy
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-        env:
-          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Install TypeScript
-        run: npm install -g typescript@5.9.3
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install dependencies (repo-pinned toolchain)
+        run: npm ci
 
       - name: Build
         run: bash ./build-cdn.sh
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Check service-worker critical files exist
+        env:
+          DIST_DIR: dist
+        run: |
+          set -euo pipefail
+          dist="${DIST_DIR:-dist}"
+          sw="$dist/sw.js"
+          if [ ! -f "$sw" ]; then
+            echo "::error::$sw not found"
+            exit 1
+          fi
+          list=$(sed -n '/CRITICAL_URLS = \[/,/\];/p' "$sw" | sed -n "s/.*BASE + '\([^']*\)'.*/\1/p")
+          if [ -z "$list" ]; then
+            echo "::error::No CRITICAL_URLS entries found in $sw"
+            exit 1
+          fi
+          missing=0
+          count=0
+          while IFS= read -r f; do
+            count=$((count + 1))
+            if [ -f "$dist/$f" ]; then
+              echo "ok       $f"
+            else
+              echo "::error::MISSING critical file: $dist/$f"
+              missing=$((missing + 1))
+            fi
+          done <<< "$list"
+          echo "Checked $count critical files; missing: $missing"
+          [ "$missing" -eq 0 ]
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

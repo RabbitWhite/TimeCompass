@@ -99,3 +99,14 @@ declare module 'react-router-dom' {
   export function useParams<T extends Record<string, string> = Record<string, string>>(): T;
   export function useSearchParams(): [URLSearchParams, (p: URLSearchParams | ((prev: URLSearchParams) => URLSearchParams)) => void];
 }
+
+// Makes the children-to-props mapping explicit and independent of TypeScript version.
+declare namespace JSX {
+  type Element = any;
+  interface ElementChildrenAttribute {
+    children: {};
+  }
+  interface IntrinsicElements {
+    [elemName: string]: any;
+  }
+}

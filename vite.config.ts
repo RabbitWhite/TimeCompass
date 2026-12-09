@@ -5,7 +5,6 @@ export default defineConfig({
   plugins: [react()],
   base: '/TimeCompass/',
   server: {
-    host: true,
     port: 5173,
   },
 });

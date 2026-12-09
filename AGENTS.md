@@ -10,31 +10,28 @@
 - Default branch is main — all PRs target main, all workflow triggers use main
 - GitHub Pages deploys via GitHub Actions from dist/ — never change Pages source setting to "Deploy from branch"
 - Never push directly to main — always use a PR
-- Run ./build-cdn.sh and verify dist/ is complete before committing
+- Local verification: when instructed, run bash build-cdn.sh and confirm dist/ is complete before opening a PR. dist/ is build output only — never commit it
 - Never revert a PR without first auditing exactly what will be lost
 - At the start of every session, check for missions/next_mission.md — if it exists, read it and execute it
 
 ## Post-Merge Checklist
 
-After any mission that touches src/, public/, or any file that feeds into the build:
+dist/ is not tracked in git. CI (.github/workflows/deploy.yml) runs npm ci and build-cdn.sh on every pull request to main and fails if the build or the service-worker critical-file check fails. On every push to main it builds again and deploys to GitHub Pages. No manual rebuild or dist/ commit is needed after merge.
 
-- The human must run bash build-cdn.sh locally after merging
-- Then commit and push dist/ with message: Rebuild dist after [mission name]
+- Before merging, confirm the PR's build check is green
+- After merging, confirm the "Build and deploy" run on main succeeded and the live site reflects the change
 - Never run build-cdn.sh autonomously
-- Never commit dist/ as part of a mission branch — dist/ is always rebuilt and committed separately by the human after merge
-
-This step is required for changes to go live on GitHub Pages. Forgetting it means the deployed app does not reflect the merged changes.
+- Never commit dist/ — it is listed in .gitignore
 
 ## Build Environment
 
 ### build-cdn.sh
-- Uses `npx tsc` — do not call `tsc` directly, it is not in PATH
+- Uses `npx tsc`, which resolves the repo-pinned TypeScript from package.json (run `npm ci` first) — do not call `tsc` directly
 - Uses `python` — do not use `python3`, it is not in PATH on Windows
 - Must be run from the repo root
-- Regenerates `dist/` — always run before deploying
+- Regenerates `dist/` locally; CI builds and deploys its own copy
 - Never run autonomously — always wait for explicit instruction
-- tsconfig.cdn.json ignoreDeprecations must be "5.0" not "6.0"
-- build-cdn.sh uses macOS sed — always use sed -i '' not sed -i
+- build-cdn.sh uses portable `sed -i.bak … && rm -f *.bak` — keep that form, it works with both macOS and GNU sed
 
 ## Discord MCP Missions
 These rules apply to any task that uses the Discord MCP server tools.

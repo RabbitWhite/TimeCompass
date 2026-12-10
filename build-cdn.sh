@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "Building Time Compass (CDN mode, no npm required)..."
+echo "Building Time Compass (CDN mode; run npm ci first)..."
 
 GIT_SHA=$(git rev-parse --short HEAD)
 
@@ -9,7 +9,7 @@ GIT_SHA=$(git rev-parse --short HEAD)
 rm -rf dist
 mkdir -p dist/pages dist/components
 
-# 1. Compile TypeScript -> JavaScript using globally installed npx tsc
+# 1. Compile TypeScript -> JavaScript using the repo-pinned TypeScript (needs npm ci first)
 echo "Compiling TypeScript..."
 npx tsc -p tsconfig.cdn.json
 
@@ -212,9 +212,12 @@ SWEOF
 sed -i.bak "s/timecompass-v[0-9]*/timecompass-${GIT_SHA}/" dist/sw.js && rm -f dist/sw.js.bak
 
 # 6. Create index.html with corrected import maps
-# - react-dom added (not just react-dom/client) for react-router-dom's internal imports
-# - react-router-dom uses ?external=react,react-dom so it doesn't bundle its own React,
+# - react, react-dom and react-router are pinned to the exact versions in package.json
+# - react-router uses ?external=react,react-dom to share the page's single React instance,
 #   preventing the "two React instances" problem that breaks Context
+# - react-router-dom is a compatibility alias for returning users whose service worker
+#   still serves cached JavaScript that imports react-router-dom. It may be removed only
+#   in a later release that changes the import map again.
 cat > dist/index.html << 'HTML'
 <!DOCTYPE html>
 <html lang="en">
@@ -234,11 +237,12 @@ cat > dist/index.html << 'HTML'
     <script type="importmap">
     {
       "imports": {
-        "react": "https://esm.sh/react@18",
-        "react/jsx-runtime": "https://esm.sh/react@18/jsx-runtime",
-        "react-dom": "https://esm.sh/react-dom@18",
-        "react-dom/client": "https://esm.sh/react-dom@18/client",
-        "react-router-dom": "https://esm.sh/react-router-dom@6?external=react,react-dom"
+        "react": "https://esm.sh/react@18.3.1",
+        "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+        "react-dom": "https://esm.sh/react-dom@18.3.1",
+        "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+        "react-router": "https://esm.sh/react-router@7.18.7?external=react,react-dom",
+        "react-router-dom": "https://esm.sh/react-router@7.18.7?external=react,react-dom"
       }
     }
     </script>

@@ -88,7 +88,7 @@
 | Framework      | React 18 (functional components)   |
 | Language       | TypeScript 5                       |
 | Build Tool     | Vite 5                             |
-| Routing        | react-router-dom 6                 |
+| Routing        | react-router 7                     |
 | State          | React Context + useReducer         |
 | Persistence    | localStorage (JSON serialization)  |
 | Styling        | Plain CSS with custom properties   |

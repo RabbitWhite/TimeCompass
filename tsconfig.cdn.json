@@ -17,8 +17,7 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": false,
-    "forceConsistentCasingInFileNames": true,
-    "typeRoots": ["cdn-types"]
+    "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "cdn-types"]
+  "include": ["src"]
 }

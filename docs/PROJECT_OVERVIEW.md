@@ -79,6 +79,6 @@ _Edit the STATUS and KEY PATTERNS sections manually; they are preserved on re-ru
 
 <!-- PATTERNS:BEGIN -->
 
-- Context + Reducer state management. React Router v6 hash routing. TypeScript throughout.
+- Context + Reducer state management. React Router v7 hash routing. TypeScript throughout.
 
 <!-- PATTERNS:END -->

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router';
 import { useApp } from '../store';
 import Modal from '../components/Modal';
 import { generateId, getIconSvg, formatDuration, isThisWeek } from '../utils';

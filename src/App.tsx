@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router';
 import BottomNav from './components/BottomNav';
 import Dashboard from './pages/Dashboard';
 import FocusAreas from './pages/FocusAreas';

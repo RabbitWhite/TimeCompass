@@ -33,7 +33,7 @@ npm run build        # TypeScript check + production build to dist/
 npm run preview      # Serve the production build locally
 ```
 
-**Dependencies:** React 18, react-router-dom 6, Vite 5, TypeScript 5. No other runtime libraries.
+**Dependencies:** React 18, react-router 7, Vite 5, TypeScript 5. No other runtime libraries.
 
 ---
 
@@ -294,7 +294,7 @@ To add a bottom nav tab, edit `src/components/BottomNav.tsx`. The current layout
 Alternatively, link from an existing page:
 
 ```typescript
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 const navigate = useNavigate();
 // ...
 <button onClick={() => navigate('/mypage')}>Go</button>
@@ -578,7 +578,7 @@ Follow the pattern in `src/pages/Statistics.tsx`:
 ### Navigate Between Pages
 
 ```typescript
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 const navigate = useNavigate();
 navigate('/areas');          // Go to focus areas
